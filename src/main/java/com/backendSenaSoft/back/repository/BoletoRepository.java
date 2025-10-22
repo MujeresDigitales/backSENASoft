@@ -6,4 +6,5 @@ import com.backendSenaSoft.back.model.Boleteria;
 
 @Repository
 public interface BoletoRepository extends MongoRepository<Boleteria, String> {
+    java.util.List<Boleteria> findByEventoId(String eventoId);
 }

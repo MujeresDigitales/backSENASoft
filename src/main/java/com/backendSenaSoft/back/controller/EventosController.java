@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.backendSenaSoft.back.model.Eventos;
 import com.backendSenaSoft.back.service.EventosService;
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 @RequestMapping("/eventos")
@@ -32,5 +35,29 @@ public class EventosController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error al crear el evento");
         }
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Eventos>> listarEventos() {
+        List<Eventos> lista = service.obtenerTodosLosEventos();
+        return ResponseEntity.ok(lista);
+    }
+
+    @GetMapping("/municipio/{municipio}")
+    public ResponseEntity<List<Eventos>> eventosPorMunicipio(@PathVariable String municipio) {
+        List<Eventos> resultados = service.obtenerEventosPorMunicipio(municipio);
+        return ResponseEntity.ok(resultados);
+    }
+
+    @GetMapping("/departamento/{departamento}")
+    public ResponseEntity<List<Eventos>> eventosPorDepartamento(@PathVariable String departamento) {
+        List<Eventos> resultados = service.obtenerEventosPorDepartamento(departamento);
+        return ResponseEntity.ok(resultados);
+    }
+
+    @GetMapping("/fecha/{fechaInicio}")
+    public ResponseEntity<List<Eventos>> eventosPorFechaInicio(@PathVariable String fechaInicio) {
+        List<Eventos> resultados = service.obtenerEventosPorFecha(fechaInicio);
+        return ResponseEntity.ok(resultados);
     }
 }

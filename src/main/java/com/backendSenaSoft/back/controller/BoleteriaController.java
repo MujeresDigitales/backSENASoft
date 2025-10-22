@@ -21,7 +21,22 @@ public class BoleteriaController {
         this.boleteriaService = boleteriaService;
     }
 
-    // Endpoint para obtener todos los eventos disponibles (para la lista de selección)
+        // Endpoint para consultar eventos disponibles por filtros
+        @GetMapping("/consulta-eventos")
+        public ResponseEntity<?> consultarEventosDisponibles(
+                @RequestParam(required = false) String fecha,
+                @RequestParam(required = false) String municipio,
+                @RequestParam(required = false) String departamento) {
+            try {
+                var eventos = boleteriaService.consultarEventosDisponibles(fecha, municipio, departamento);
+                return ResponseEntity.ok(eventos);
+            } catch (Exception e) {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error al consultar eventos");
+            }
+        }
+
+    // Endpoint para obtener todos los eventos disponibles (para la lista de
+    // selección)
     @GetMapping("/eventos")
     public ResponseEntity<List<Eventos>> obtenerEventos() {
         try {
@@ -32,7 +47,8 @@ public class BoleteriaController {
         }
     }
 
-    // Endpoint para obtener todas las localidades disponibles (para la lista de selección)
+    // Endpoint para obtener todas las localidades disponibles (para la lista de
+    // selección)
     @GetMapping("/localidades")
     public ResponseEntity<List<Localidades>> obtenerLocalidades() {
         try {
@@ -48,11 +64,10 @@ public class BoleteriaController {
     public ResponseEntity<?> crearBoleteria(@RequestBody BoleteriaRequest request) {
         try {
             Boleteria boleteria = boleteriaService.crearBoleteria(
-                request.getEventoId(),
-                request.getLocalidadId(),
-                request.getValor(),
-                request.getCantidadTotal()
-            );
+                    request.getEventoId(),
+                    request.getLocalidadId(),
+                    request.getValor(),
+                    request.getCantidadTotal());
             return ResponseEntity.status(HttpStatus.CREATED).body(boleteria);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(new ErrorResponse(e.getMessage()));
@@ -80,7 +95,8 @@ public class BoleteriaController {
         private Integer cantidadTotal;
 
         // Constructors
-        public BoleteriaRequest() {}
+        public BoleteriaRequest() {
+        }
 
         public BoleteriaRequest(String eventoId, String localidadId, Double valor, Integer cantidadTotal) {
             this.eventoId = eventoId;

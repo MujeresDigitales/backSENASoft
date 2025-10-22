@@ -1,5 +1,8 @@
 package com.backendSenaSoft.back.service;
 
+import com.backendSenaSoft.back.dto.ArtistaConEventoDTO;
+import com.backendSenaSoft.back.dto.EventoConsultaDTO;
+import com.backendSenaSoft.back.dto.LocalidadDTO;
 import com.backendSenaSoft.back.model.Boleteria;
 import com.backendSenaSoft.back.model.Eventos;
 import com.backendSenaSoft.back.model.Localidades;
@@ -17,13 +20,16 @@ public class BoleteriaService {
     private final BoletoRepository boletoRepository;
     private final EventosRepository eventosRepository;
     private final LocalidadesRepository localidadesRepository;
+    private final com.backendSenaSoft.back.repository.ArtistasRepository artistasRepository;
 
     public BoleteriaService(BoletoRepository boletoRepository, 
                            EventosRepository eventosRepository,
-                           LocalidadesRepository localidadesRepository) {
+                           LocalidadesRepository localidadesRepository,
+                           com.backendSenaSoft.back.repository.ArtistasRepository artistasRepository) {
         this.boletoRepository = boletoRepository;
         this.eventosRepository = eventosRepository;
         this.localidadesRepository = localidadesRepository;
+        this.artistasRepository = artistasRepository;
     }
 
     public List<Eventos> obtenerTodosLosEventos() {
@@ -110,4 +116,81 @@ public class BoleteriaService {
         }
         boletoRepository.deleteById(id);
     }
+
+        public List<EventoConsultaDTO> consultarEventosDisponibles(String fecha, String municipio, String departamento) {
+            List<Eventos> eventos = eventosRepository.findAll();
+            // Filtrar por fecha
+            if (fecha != null && !fecha.isEmpty()) {
+                eventos = eventos.stream()
+                    .filter(e -> e.getFechaInicio() != null && e.getFechaInicio().toString().equals(fecha))
+                    .toList();
+            }
+            // Filtrar por municipio
+            if (municipio != null && !municipio.isEmpty()) {
+                eventos = eventos.stream()
+                    .filter(e -> e.getMunicipio() != null && e.getMunicipio().equalsIgnoreCase(municipio))
+                    .toList();
+            }
+            // Filtrar por departamento
+            if (departamento != null && !departamento.isEmpty()) {
+                eventos = eventos.stream()
+                    .filter(e -> e.getDepartamento() != null && e.getDepartamento().equalsIgnoreCase(departamento))
+                    .toList();
+            }
+
+            List<EventoConsultaDTO> resultado = new java.util.ArrayList<>();
+            for (Eventos evento : eventos) {
+                // Obtener artistas relacionados al evento
+                List<ArtistaConEventoDTO> artistas = new java.util.ArrayList<>();
+                var artistasEvento = artistasRepository.findByEventoId(evento.getId());
+                for (var artista : artistasEvento) {
+                    artistas.add(new ArtistaConEventoDTO(
+                        artista.getId(),
+                        artista.getCodigo(),
+                        artista.getNombreArtista(),
+                        artista.getGeneroMusical(),
+                        artista.getCiudadOrigen(),
+                        artista.getEventoId(),
+                        evento.getNombre()
+                    ));
+                }
+
+                // Obtener localidades y boletas disponibles
+                List<Boleteria> boleterias = boletoRepository.findByEventoId(evento.getId());
+                List<LocalidadDTO> localidades = new java.util.ArrayList<>();
+                for (Boleteria boleteria : boleterias) {
+                    Optional<Localidades> localidadOpt = localidadesRepository.findById(boleteria.getLocalidadId());
+                    if (localidadOpt.isPresent()) {
+                        Localidades localidad = localidadOpt.get();
+                        Long idLocalidad = null;
+                        try {
+                            if (localidad.getId() != null) {
+                                idLocalidad = Long.parseLong(localidad.getId());
+                            }
+                        } catch (Exception ex) {
+                            idLocalidad = null;
+                        }
+                        localidades.add(new LocalidadDTO(
+                            idLocalidad,
+                            localidad.getNombreLocalidad(),
+                            boleteria.getCantidadDisponible(),
+                            boleteria.getValor()
+                        ));
+                    }
+                }
+                String horario = (evento.getHoraInicio() != null ? evento.getHoraInicio().toString() : "") + " - " + (evento.getHoraFin() != null ? evento.getHoraFin().toString() : "");
+                String fechaInicio = evento.getFechaInicio() != null ? evento.getFechaInicio().toString() : "";
+                resultado.add(new EventoConsultaDTO(
+                    evento.getCodigo(),
+                    evento.getNombre(),
+                    evento.getDescripcion(),
+                    horario,
+                    fechaInicio,
+                    evento.getMunicipio(),
+                    artistas,
+                    localidades
+                ));
+            }
+            return resultado;
+        }
 }

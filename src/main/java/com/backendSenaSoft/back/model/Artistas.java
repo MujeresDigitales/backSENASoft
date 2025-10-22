@@ -27,4 +27,7 @@ public class Artistas {
 
     @Field("ciudad_origen")
     private String ciudadOrigen;
+
+    @Field("evento_id")
+    private String eventoId;
 }

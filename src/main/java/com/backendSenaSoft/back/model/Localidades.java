@@ -17,13 +17,19 @@ public class Localidades {
     @Id
     private String id;
 
-    @Field("evento_id")
-    private String eventoId;
-
     @Field("codigo_localidad")
     @Indexed(unique = true)
     private String codigoLocalidad;
 
     @Field("nombre_localidad")
     private String nombreLocalidad;
+
+    @Field("descripcion")
+    private String descripcion;
+
+    public Localidades(String codigoLocalidad, String nombreLocalidad, String descripcion) {
+        this.codigoLocalidad = codigoLocalidad;
+        this.nombreLocalidad = nombreLocalidad;
+        this.descripcion = descripcion;
+    }
 }

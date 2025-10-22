@@ -6,7 +6,6 @@ import com.backendSenaSoft.back.model.Artistas;
 
 @Repository
 public interface ArtistasRepository extends MongoRepository<Artistas, String> {
-    
-    // Método para verificar si existe un artista por código
     boolean existsByCodigo(String codigo);
+    java.util.List<Artistas> findByEventoId(String eventoId);
 }
