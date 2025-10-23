@@ -2,6 +2,7 @@ package com.backendSenaSoft.back.controller;
 
 import com.backendSenaSoft.back.model.Boleteria;
 import com.backendSenaSoft.back.model.Eventos;
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.backendSenaSoft.back.model.Localidades;
 import com.backendSenaSoft.back.service.BoleteriaService;
 import org.springframework.http.HttpStatus;
@@ -50,9 +51,14 @@ public class BoleteriaController {
     // Endpoint para obtener todas las localidades disponibles (para la lista de
     // selección)
     @GetMapping("/localidades")
-    public ResponseEntity<List<Localidades>> obtenerLocalidades() {
+    public ResponseEntity<List<Localidades>> obtenerLocalidades(@RequestParam(required = false) String eventoId) {
         try {
-            List<Localidades> localidades = boleteriaService.obtenerTodasLasLocalidades();
+            List<Localidades> localidades;
+            if (eventoId != null && !eventoId.isEmpty()) {
+                localidades = boleteriaService.obtenerLocalidadesPorEvento(eventoId);
+            } else {
+                localidades = boleteriaService.obtenerTodasLasLocalidades();
+            }
             return ResponseEntity.ok(localidades);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
@@ -61,6 +67,7 @@ public class BoleteriaController {
 
     // Endpoint para crear una nueva boletería
     @PostMapping("/crear")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> crearBoleteria(@RequestBody BoleteriaRequest request) {
         try {
             Boleteria boleteria = boleteriaService.crearBoleteria(

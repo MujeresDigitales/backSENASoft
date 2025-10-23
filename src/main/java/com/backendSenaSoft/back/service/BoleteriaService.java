@@ -40,6 +40,10 @@ public class BoleteriaService {
         return localidadesRepository.findAll();
     }
 
+    public List<Localidades> obtenerLocalidadesPorEvento(String eventoId) {
+        return localidadesRepository.findByEventoId(eventoId);
+    }
+
     public Boleteria crearBoleteria(String eventoId, String localidadId, Double valor, Integer cantidadTotal) {
         // Validar que el evento existe
         Optional<Eventos> evento = eventosRepository.findById(eventoId);

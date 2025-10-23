@@ -2,6 +2,7 @@ package com.backendSenaSoft.back.controller;
 
 import com.backendSenaSoft.back.model.Artistas;
 import com.backendSenaSoft.back.service.ArtistasService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -49,17 +50,40 @@ public class ArtistasController {
 
 
     @PostMapping("/registrar")
+        @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Artistas> registrarArtista(@RequestBody ArtistaRequest request) {
-    // Crear objeto Artista desde el request
-    Artistas artista = new Artistas();
-    artista.setCodigo(request.getCodigo());
-    artista.setNombreArtista(request.getNombreArtista());
-    artista.setGeneroMusical(request.getGeneroMusical());
-    artista.setCiudadOrigen(request.getCiudadOrigen());
-    artista.setEventoId(request.getEventoId());
+        // Crear objeto Artista desde el request
+        Artistas artista = new Artistas();
+        artista.setCodigo(request.getCodigo());
+        artista.setNombreArtista(request.getNombreArtista());
+        artista.setGeneroMusical(request.getGeneroMusical());
+        artista.setCiudadOrigen(request.getCiudadOrigen());
 
-    Artistas artistaRegistrado = artistasService.registrarArtista(artista);
-    return ResponseEntity.status(HttpStatus.CREATED).body(artistaRegistrado);
+        // Validar conflicto de horario si se asigna evento
+        if (request.getEventoId() != null) {
+            var eventoNuevoOpt = eventosRepository.findById(request.getEventoId());
+            if (eventoNuevoOpt.isPresent()) {
+                // Buscar si el artista ya tiene evento asignado
+                // (en este registro, normalmente no debería tener, pero por si acaso)
+                if (artista.getEventoId() != null) {
+                    var eventoActualOpt = eventosRepository.findById(artista.getEventoId());
+                    if (eventoActualOpt.isPresent()) {
+                        var eventoActual = eventoActualOpt.get();
+                        var eventoNuevo = eventoNuevoOpt.get();
+                        // Validar solapamiento de fechas y horas
+                        boolean mismoDia = eventoActual.getFechaInicio().equals(eventoNuevo.getFechaInicio());
+                        boolean solapaHora = eventoActual.getHoraInicio().isBefore(eventoNuevo.getHoraFin()) && eventoNuevo.getHoraInicio().isBefore(eventoActual.getHoraFin());
+                        if (mismoDia && solapaHora) {
+                            return ResponseEntity.status(HttpStatus.CONFLICT).body(null);
+                        }
+                    }
+                }
+                artista.setEventoId(request.getEventoId());
+            }
+        }
+
+        Artistas artistaRegistrado = artistasService.registrarArtista(artista);
+        return ResponseEntity.status(HttpStatus.CREATED).body(artistaRegistrado);
     }
 
     // Endpoint para obtener un artista específico por ID

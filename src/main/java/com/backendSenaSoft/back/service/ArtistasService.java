@@ -8,6 +8,9 @@ import java.util.Optional;
 
 @Service
 public class ArtistasService {
+    public List<Artistas> obtenerArtistasPorCodigo(String codigo) {
+        return artistasRepository.findByCodigo(codigo);
+    }
 
     private final ArtistasRepository artistasRepository;
 

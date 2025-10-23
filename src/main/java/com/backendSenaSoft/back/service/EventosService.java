@@ -9,6 +9,21 @@ import java.util.List;
 
 @Service
 public class EventosService {
+    public List<String> obtenerMunicipiosUnicos() {
+        return repository.findAll().stream()
+            .map(Eventos::getMunicipio)
+            .filter(m -> m != null && !m.trim().isEmpty())
+            .distinct()
+            .toList();
+    }
+
+    public List<String> obtenerDepartamentosUnicos() {
+        return repository.findAll().stream()
+            .map(Eventos::getDepartamento)
+            .filter(d -> d != null && !d.trim().isEmpty())
+            .distinct()
+            .toList();
+    }
 
     private final EventosRepository repository;
 
@@ -54,7 +69,7 @@ public class EventosService {
         }
 
         List<Eventos> resultados = repository.findByDepartamentoIgnoreCase(departamento);
-        if (resultados == null) {
+        if (resultados == null || resultados.isEmpty()) {
             return new FiltroDepartamento(departamento).filtrar(repository.findAll());
         }
         return resultados;

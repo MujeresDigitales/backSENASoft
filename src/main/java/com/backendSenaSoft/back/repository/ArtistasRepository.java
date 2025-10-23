@@ -8,4 +8,5 @@ import com.backendSenaSoft.back.model.Artistas;
 public interface ArtistasRepository extends MongoRepository<Artistas, String> {
     boolean existsByCodigo(String codigo);
     java.util.List<Artistas> findByEventoId(String eventoId);
+    java.util.List<Artistas> findByCodigo(String codigo);
 }

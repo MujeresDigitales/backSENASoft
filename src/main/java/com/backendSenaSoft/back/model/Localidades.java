@@ -24,12 +24,17 @@ public class Localidades {
     @Field("nombre_localidad")
     private String nombreLocalidad;
 
+
+    @Field("evento_id")
+    private String eventoId;
+
     @Field("descripcion")
     private String descripcion;
 
-    public Localidades(String codigoLocalidad, String nombreLocalidad, String descripcion) {
+    public Localidades(String codigoLocalidad, String nombreLocalidad, String descripcion, String eventoId) {
         this.codigoLocalidad = codigoLocalidad;
         this.nombreLocalidad = nombreLocalidad;
         this.descripcion = descripcion;
+        this.eventoId = eventoId;
     }
 }
